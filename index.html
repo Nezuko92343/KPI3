@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bug Tracker Login</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+      .hidden {
+        display: none;
+      }
+      .container {
+        padding: 20px;
+        border: 1px solid #ccc;
+        margin: 50px auto;
+      }
+      button {
+        padding: 5px 10px;
+      }
+
+      header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      nav ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+      }
+      nav ul li {
+        margin-right: 20px;
+        cursor: pointer;
+      }
+      nav ul li:hover {
+        text-decoration: underline;
+      }
+      .container {
+        padding: 20px;
+      }
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid #ccc;
+        margin-bottom: 10px;
+      }
+      .tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        background: #f4f4f4;
+        margin-right: 2px;
+      }
+      .tab.active {
+        background: white;
+        font-weight: bold;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 5px;
+        text-align: center;
+        vertical-align: middle;
+      }
+      th {
+        cursor: pointer;
+        background-color: #ecf0f1;
+      }
+      .tooltip {
+        position: relative;
+      }
+      .tooltip:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        top: -25px;
+        left: 0;
+        background: #333;
+        color: white;
+        padding: 3px 8px;
+        font-size: 12px;
+        border-radius: 3px;
+        white-space: nowrap;
+      }
+      .info-blocks {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+      .info-block {
+        border: 1px solid #ccc;
+        padding: 10px;
+        width: 30%;
+        text-align: center;
+        background: #f9f9f9;
+      }
+      button {
+        margin: 5px;
+        padding: 5px 10px;
+      }
+
+      nav ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      nav ul li {
+        position: relative;
+        display: inline-block;
+      }
+      .dropbtn {
+        background-color: #2c3e50;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        border-radius: 4px;
+      }
+      .dropbtn:hover {
+        background-color: #34495e;
+      }
+
+      /* --- Підменю --- */
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: #34495e;
+        min-width: 160px;
+        z-index: 1;
+        border-radius: 4px;
+        margin-top: 5px;
+        padding: 5px 0;
+      }
+      .dropdown-content li {
+        color: white;
+        padding: 8px 16px;
+        cursor: pointer;
+      }
+      .dropdown-content li:hover {
+        background-color: #2c3e50;
+      }
+
+      /* --- Показуємо підменю при активності --- */
+      .dropdown.show .dropdown-content {
+        display: block;
+      }
+
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      .modal-content {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 5px;
+        width: 400px;
+        text-align: center;
+        position: relative;
+      }
+      .modal .close {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        font-size: 20px;
+        cursor: pointer;
+      }
+      .hidden {
+        display: none;
+      }
+
+      .table-container {
+        min-width: 800px; /* фіксована ширина */
+        height: 300px; /* фіксована висота */
+        overflow: auto; /* додає горизонтальну і вертикальну прокрутку за потреби */
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Початкове вікно входу -->
+    <div class="container" id="login-container">
+      <h2>Вхід у систему</h2>
+      <label>Пошта: <input type="text" id="username" /></label><br /><br />
+      <label>Пароль: <input type="password" id="password" /></label><br /><br />
+      <button id="login-btn">Увійти</button>
+      <p id="login-msg" style="color: red; font-weight: bold"></p>
+    </div>
+
+    <!-- Головна панель баг-трекера (прихована спочатку) -->
+    <div class="container hidden" id="main-container">
+      <header>
+        <div>Bug Tracker</div>
+        <nav>
+          <ul>
+            <li class="dropdown">
+              <button class="dropbtn signOutBtn">Дії ▾</button>
+              <ul class="dropdown-content">
+                <li id="create-report-menu">Create Report</li>
+                <li id="edit-report-menu">Edit Report</li>
+                <li id="export-report-menu">Export Report</li>
+                <li id="signout-menu">Sign Out</li>
+                <li id="exit-menu">Exit</li>
+              </ul>
+              <!-- Кнопка Вийти -->
+              <button id="signOutBtn" class="tooltip" title="Click to Sign Out">
+                Вийти
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </header>
+
+      <div class="container">
+        <div class="tabs">
+          <div class="tab active" data-tab="create-report">Створити звіт</div>
+          <div class="tab" data-tab="edit-report">Редагувати звіт</div>
+          <div class="tab" data-tab="find-report">Знайти звіт</div>
+          <div class="tab" data-tab="export-report">Експорт звіту</div>
+          <div class="tab" data-tab="account-admin">
+            Адміністрування акаунтів
+          </div>
+        </div>
+
+        <!-- Create Report Tab -->
+        <div class="tab-content active" id="create-report">
+          <button class="tooltip" data-tooltip="Click to Create Report">
+            Створити звіт
+          </button>
+          <button class="tooltip" data-tooltip="Click to Refresh">
+            Оновити
+          </button>
+        </div>
+
+        <!-- Edit Report Tab -->
+        <div class="tab-content" id="edit-report">
+          <label for="reportSelect">Ідентифікатор звіту:</label>
+          <select
+            id="reportSelect"
+            class="tooltip"
+            data-tooltip="Click to select the Report Id"
+          >
+            <option value="">--Select--</option>
+            <option value="Bug-105">Bug-105</option>
+            <option value="Bug-106">Bug-106</option>
+          </select>
+
+          <button
+            id="openBtn"
+            class="tooltip"
+            data-tooltip="Click to Open Report"
+            disabled
+          >
+            Відкрити
+          </button>
+        </div>
+
+        <div id="editReportModal" class="modal hidden">
+          <div class="modal-content">
+            <span class="close" id="closeEdit">&times;</span>
+            <h3>Редагувати звіт</h3>
+            <p>
+              дивитись ЮС1.4: Вікно редагування звіту
+              <span id="reportIdSpan"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="tab-content active" id="find-report">
+          <h2>Find Report</h2>
+
+          <!-- Перемикачі -->
+          <label class="tooltip" title="Simple mode activation">
+            <input type="radio" name="filter-mode" id="radioWithoutFilter" />
+            Без фільтра
+          </label>
+          <label class="tooltip" title="Filter mode activation">
+            <input type="radio" name="filter-mode" id="radioWithFilter" /> З
+            фільтром
+          </label>
+
+          <hr />
+
+          <!-- Чекбокси -->
+          <label class="tooltip" title="Check to activate Report Id filter">
+            <input type="checkbox" id="chkReportId" /> Ідентифікатор звіту
+          </label>
+          <label class="tooltip" title="Check to activate Severity filter">
+            <input type="checkbox" id="chkSeverity" /> Строгість
+          </label>
+          <label class="tooltip" title="Check to activate Status filter">
+            <input type="checkbox" id="chkStatus" /> Статус
+          </label>
+          <label class="tooltip" title="Check to activate Reporter filter">
+            <input type="checkbox" id="chkReporter" /> Репортер
+          </label>
+          <label class="tooltip" title="Check to activate Assignee filter">
+            <input type="checkbox" id="chkAssignee" /> Уповноважений
+          </label>
+          <label class="tooltip" title="Check to activate Issue Type filter">
+            <input type="checkbox" id="chkIssueType" /> Тип звіту
+          </label>
+
+          <hr />
+
+          <!-- Комбо-бокси -->
+          <label class="tooltip" title="Click to select Report Id">
+            Ідентифікатор звіту:
+            <select id="comboReportId" disabled>
+              <option value="">-- Select Report Id --</option>
+            </select>
+          </label>
+
+          <label class="tooltip" title="Click to select Severity">
+            Строгість:
+            <select id="comboSeverity" disabled>
+              <option value="">-- Select Severity --</option>
+              <option value="Critical">Critical</option>
+              <option value="Major">Major</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+
+          <label class="tooltip" title="Click to select Status">
+            Статус:
+            <select id="comboStatus" disabled>
+              <option value="">-- Select Status --</option>
+              <option value="New">New</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Reopen">Reopen</option>
+              <option value="Retest">Retest</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Duplicate">Duplicate</option>
+              <option value="Failed Retest">Failed Retest</option>
+            </select>
+          </label>
+
+          <label class="tooltip" title="Click to select Reporter">
+            Репортер:
+            <select id="comboReporter" disabled>
+              <option value="">-- Select Reporter --</option>
+            </select>
+          </label>
+
+          <label class="tooltip" title="Click to select Assignee">
+            Уповноважений:
+            <select id="comboAssignee" disabled>
+              <option value="">-- Select Assignee --</option>
+            </select>
+          </label>
+
+          <label class="tooltip" title="Click to select Issue Type">
+            Тип звіту:
+            <select id="comboIssueType" disabled>
+              <option value="">-- Select Issue Type --</option>
+              <option value="Bug">Bug</option>
+              <option value="Task">Task</option>
+            </select>
+          </label>
+
+          <hr />
+
+          <!-- Кнопки -->
+          <button id="btnClearFilter" disabled title="Click to clear filters">
+            Очистити фільтр
+          </button>
+          <button id="btnFindReport" title="Click to find the report">
+            Знайти звіт
+          </button>
+        </div>
+        <!-- Export Report Tab -->
+        <!-- Export Report Tab -->
+        <div class="tab-content" id="export-report">
+          <button
+            class="tooltip"
+            data-tooltip="Click to Export Report"
+            id="exportBtn"
+          >
+            Експорт звіту
+          </button>
+        </div>
+
+        <!-- Account Admin Tab -->
+        <!-- Account Administration Tab -->
+        <div class="tab-content" id="account-admin">
+          <button
+            class="tooltip"
+            id="createAccountBtn"
+            data-tooltip="Click to Create Account"
+          >
+            Створити Акаунт
+          </button>
+          <button
+            class="tooltip"
+            id="removeAccountBtn"
+            data-tooltip="Click to Remove Account"
+          >
+            Видалити Акаунт
+          </button>
+        </div>
+
+        <!-- Data Grid -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Summary</th>
+                <th>Project</th>
+                <th>Issue Type</th>
+                <th>Priority</th>
+                <th>Affect Version</th>
+                <th>Fix Version</th>
+                <th>Reporter</th>
+                <th>Assignee</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th>Creation Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bug-105</td>
+                <td>Example summary</td>
+                <td>Project X</td>
+                <td>Bug</td>
+                <td>Major</td>
+                <td>v1.0</td>
+                <td>v1.1</td>
+                <td>John</td>
+                <td>Anna</td>
+                <td>Critical</td>
+                <td>New</td>
+                <td>2025-09-14</td>
+                <td>2025-09-01</td>
+              </tr>
+              <tr>
+                <td>Bug-106</td>
+                <td>
+                  Second example summary with longer text to test scrollbars
+                </td>
+                <td>Project Y</td>
+                <td>Feature</td>
+                <td>Minor</td>
+                <td>v2.0</td>
+                <td>v2.1</td>
+                <td>Alice</td>
+                <td>Bob</td>
+                <td>Major</td>
+                <td>In Progress</td>
+                <td>2025-10-01</td>
+                <td>2025-09-10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Info Blocks -->
+        <div class="info-blocks">
+          <!-- Всі звіти -->
+          <div
+            class="info-block tooltip"
+            data-tooltip="Amount of reports in the system"
+          >
+            All Reports: 1
+          </div>
+
+          <!-- Показані звіти -->
+          <div
+            class="info-block tooltip"
+            data-tooltip="Amount of reports in the Data Grid"
+          >
+            Shown Reports: 1
+          </div>
+
+          <!-- Поточний користувач -->
+          <div
+            class="info-block tooltip"
+            data-tooltip="User Name of current user"
+          >
+            Current User: Admin
+          </div>
+        </div>
+      </div>
+      <div id="createReportModal" class="modal hidden">
+        <div class="modal-content">
+          <span class="close" id="closeCreate">&times;</span>
+          <h3>Створити звіт</h3>
+          <p>Тут форму для створення звіту (ЮС1.3)</p>
+          <button>Створити</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const validEmail = "admin";
+      const validPassword = "1111";
+
+      document.getElementById("login-btn").addEventListener("click", () => {
+        const email = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (email === validEmail && password === validPassword) {
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("main-container").classList.remove("hidden");
+        } else {
+          document.getElementById("login-msg").textContent =
+            "Невірна пошта або пароль";
+        }
+      });
+
+      // --- Drag & Drop для колонок ---
+      let dragSrcIndex = null;
+      const table = document.querySelector("table");
+      const headers = table.querySelectorAll("th");
+
+      headers.forEach((th, index) => {
+        if (index === 0) return; // ігнорувати першу колонку
+
+        th.draggable = true;
+
+        th.addEventListener("dragstart", (e) => {
+          dragSrcIndex = index;
+          e.dataTransfer.effectAllowed = "move";
+        });
+
+        th.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+        });
+
+        th.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const dragTargetIndex = index;
+          if (dragSrcIndex === dragTargetIndex) return;
+
+          const rows = table.querySelectorAll("tr");
+          rows.forEach((row) => {
+            const cells = Array.from(row.children);
+            row.insertBefore(cells[dragSrcIndex], cells[dragTargetIndex]);
+          });
+          setTimeout(updateSummaryAlignment, 0);
+        });
+
+        // --- Сортування таблиці по колонці ---
+        let asc = true;
+        th.addEventListener("click", () => {
+          const tbody = table.querySelector("tbody");
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          rows.sort((a, b) => {
+            const aText = a.children[index].textContent.trim();
+            const bText = b.children[index].textContent.trim();
+            const aNum = parseFloat(aText.replace(/[^0-9.-]+/g, ""));
+            const bNum = parseFloat(bText.replace(/[^0-9.-]+/g, ""));
+
+            if (!isNaN(aNum) && !isNaN(bNum)) {
+              return asc ? aNum - bNum : bNum - aNum;
+            } else {
+              return asc
+                ? aText.localeCompare(bText)
+                : bText.localeCompare(aText);
+            }
+          });
+          rows.forEach((row) => tbody.appendChild(row));
+          asc = !asc;
+        });
+      });
+
+      // --- Вирівнювання колонки Summary ---
+      function updateSummaryAlignment() {
+        const headers = table.querySelectorAll("th");
+        let summaryIndex = Array.from(headers).findIndex(
+          (th) => th.textContent.trim() === "Summary"
+        );
+        if (summaryIndex === -1) return;
+
+        headers.forEach((th, i) => {
+          if (i === summaryIndex) {
+            th.style.textAlign = "center";
+            th.style.verticalAlign = "middle";
+          } else {
+            th.style.textAlign = "";
+            th.style.verticalAlign = "";
+          }
+        });
+
+        const rows = table.querySelectorAll("tbody tr");
+        rows.forEach((row) => {
+          row.querySelectorAll("td").forEach((td, i) => {
+            if (i === summaryIndex) {
+              td.style.textAlign = "left";
+              td.style.verticalAlign = "middle";
+            } else {
+              td.style.textAlign = "";
+              td.style.verticalAlign = "";
+            }
+          });
+        });
+      }
+      updateSummaryAlignment();
+
+      // --- Меню Дії ---
+      const menuItems = document.querySelectorAll("nav ul li ul li");
+      menuItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          switch (item.textContent.trim()) {
+            case "Create Report":
+              activateTab("create-report");
+              document
+                .getElementById("createReportModal")
+                .classList.remove("hidden");
+              break;
+            case "Edit Report":
+              activateTab("edit-report");
+              break;
+            case "Export Report":
+              exportTableToCSV("report.csv");
+              break;
+            case "Sign Out":
+              document.getElementById("main-container").classList.add("hidden");
+              document
+                .getElementById("login-container")
+                .classList.remove("hidden");
+              break;
+            case "Exit":
+              window.close();
+              break;
+          }
+        });
+      });
+
+      document.getElementById("signOutBtn").addEventListener("click", () => {
+        document.getElementById("main-container").classList.add("hidden");
+        document.getElementById("login-container").classList.remove("hidden");
+      });
+
+      // --- Таб-контрол ---
+      const tabs = document.querySelectorAll(".tab");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activateTab(tab.dataset.tab);
+        });
+      });
+
+      function activateTab(tabId) {
+        document
+          .querySelectorAll(".tab, .tab-content")
+          .forEach((el) => el.classList.remove("active"));
+        document
+          .querySelector(`.tab[data-tab="${tabId}"]`)
+          .classList.add("active");
+        document.getElementById(tabId).classList.add("active");
+      }
+
+      // --- Create Report Tab ---
+      const createBtn = document.querySelector(
+        "#create-report button:nth-child(1)"
+      );
+      createBtn.disabled = false;
+      createBtn.addEventListener("click", () => {
+        document.getElementById("createReportModal").classList.remove("hidden");
+      });
+
+      const refreshBtn = document.querySelector(
+        "#create-report button:nth-child(2)"
+      );
+      refreshBtn.addEventListener("click", () => {
+        alert("Оновлюються дані таблиці");
+      });
+
+      // --- Експорт таблиці ---
+      function exportTableToCSV(filename) {
+        const rows = table.querySelectorAll("tr");
+        const csv = [];
+        rows.forEach((row) => {
+          const cols = Array.from(row.querySelectorAll("th, td")).map(
+            (col) => `"${col.textContent}"`
+          );
+          csv.push(cols.join(","));
+        });
+        const csvFile = new Blob([csv.join("\n")], { type: "text/csv" });
+        const downloadLink = document.createElement("a");
+        downloadLink.download = filename;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      }
+
+      // --- Dropdown Menu ---
+      document.querySelector(".dropbtn").addEventListener("click", function () {
+        this.parentElement.classList.toggle("show");
+      });
+      window.addEventListener("click", function (e) {
+        if (!e.target.matches(".dropbtn")) {
+          document
+            .querySelectorAll(".dropdown")
+            .forEach((drop) => drop.classList.remove("show"));
+        }
+      });
+
+      // --- Модалки Create & Edit ---
+      const createReportModal = document.getElementById("createReportModal");
+      const closeCreate = document.getElementById("closeCreate");
+      closeCreate.addEventListener("click", () =>
+        createReportModal.classList.add("hidden")
+      );
+
+      const editReportModal = document.getElementById("editReportModal");
+      const closeEdit = document.getElementById("closeEdit");
+      const reportSelect = document.getElementById("reportSelect");
+      const openBtn = document.getElementById("openBtn");
+      const reportIdSpan = document.getElementById("reportIdSpan");
+
+      // Вибір звіту для редагування
+      reportSelect.addEventListener("change", () => {
+        openBtn.disabled = reportSelect.value === "";
+      });
+
+      openBtn.addEventListener("click", () => {
+        if (!reportSelect.value) return;
+        reportIdSpan.textContent = reportSelect.value;
+        editReportModal.classList.remove("hidden");
+      });
+
+      // Закрити Edit Modal
+      closeEdit.addEventListener("click", () =>
+        editReportModal.classList.add("hidden")
+      );
+
+      // Закрити при кліку поза модальним вікном
+      window.addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.add("hidden");
+        }
+      });
+
+      // --- Find Report Tab ---
+      const findTabRadioSimple = document.getElementById("radioWithoutFilter");
+      const findTabRadioFilter = document.getElementById("radioWithFilter");
+
+      // за замовчуванням включений "Without filter"
+      findTabRadioSimple.checked = true;
+      findTabRadioFilter.checked = false;
+
+      // Tooltip
+      findTabRadioSimple.title = "Simple mode activation";
+      findTabRadioFilter.title = "Filter mode activation";
+
+      // --- Чекбокси ---
+      const checkboxes = {
+        reportId: document.getElementById("chkReportId"),
+        severity: document.getElementById("chkSeverity"),
+        status: document.getElementById("chkStatus"),
+        reporter: document.getElementById("chkReporter"),
+        assignee: document.getElementById("chkAssignee"),
+        issueType: document.getElementById("chkIssueType"),
+      };
+
+      // неактивні за замовчуванням
+      Object.values(checkboxes).forEach((cb) => {
+        cb.disabled = true;
+      });
+
+      // Tooltip для чекбоксів
+      checkboxes.reportId.title = "Check to activate Report Id filter";
+      checkboxes.severity.title = "Check to activate Severity filter";
+      checkboxes.status.title = "Check to activate Status filter";
+      checkboxes.reporter.title = "Check to activate Reporter filter";
+      checkboxes.assignee.title = "Check to activate Assignee filter";
+      checkboxes.issueType.title = "Check to activate Issue Type filter";
+
+      // --- Комбо-бокси ---
+      const combos = {
+        reportId: document.getElementById("comboReportId"),
+        severity: document.getElementById("comboSeverity"),
+        status: document.getElementById("comboStatus"),
+        reporter: document.getElementById("comboReporter"),
+        assignee: document.getElementById("comboAssignee"),
+        issueType: document.getElementById("comboIssueType"),
+      };
+
+      // неактивні за замовчуванням
+      Object.values(combos).forEach((c) => {
+        c.disabled = true;
+      });
+
+      // Значення для Severity
+      combos.severity.innerHTML = `
+    <option value="">-- Select Severity --</option>
+    <option value="Critical">Critical</option>
+    <option value="Major">Major</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+`;
+
+      // Значення для Status
+      combos.status.innerHTML = `
+    <option value="">-- Select Status --</option>
+    <option value="New">New</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Fixed">Fixed</option>
+    <option value="Reopen">Reopen</option>
+    <option value="Retest">Retest</option>
+    <option value="Rejected">Rejected</option>
+    <option value="Duplicate">Duplicate</option>
+    <option value="Failed Retest">Failed Retest</option>
+`;
+
+      // Значення для Issue Type
+      combos.issueType.innerHTML = `
+    <option value="">-- Select Issue Type --</option>
+    <option value="Bug">Bug</option>
+    <option value="Task">Task</option>
+`;
+
+      // Tooltip для комбо-боксів
+      combos.reportId.title = "Click to select Report Id";
+      combos.severity.title = "Click to select Severity";
+      combos.status.title = "Click to select Status";
+      combos.reporter.title = "Click to select Reporter";
+      combos.assignee.title = "Click to select Assignee";
+      combos.issueType.title = "Click to select Issue Type";
+
+      // --- Кнопки ---
+      const btnClearFilter = document.getElementById("btnClearFilter");
+      const btnFindReport = document.getElementById("btnFindReport");
+
+      btnClearFilter.disabled = true;
+      btnClearFilter.title = "Click to clear filters";
+
+      btnFindReport.disabled = false;
+      btnFindReport.title = "Click to find the report";
+
+      // --- Логіка активації чекбоксів/комбо-боксів ---
+      Object.keys(checkboxes).forEach((key) => {
+        checkboxes[key].addEventListener("change", () => {
+          combos[key].disabled = !checkboxes[key].checked;
+        });
+      });
+
+      const exportBtn = document.getElementById("exportBtn");
+
+      exportBtn.addEventListener("click", () => {
+        const firstRow = table.querySelector("tbody tr");
+        if (!firstRow) return alert("Немає звітів для експорту");
+
+        const reportId = firstRow.children[0].textContent;
+        const csvData = Array.from(firstRow.children)
+          .map((td) => `"${td.textContent}"`)
+          .join(",");
+        const csvFile = new Blob([csvData], { type: "text/csv" });
+        const downloadLink = document.createElement("a");
+        downloadLink.download = `${reportId}.csv`;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+
+        alert(`Звіт ${reportId} успішно експортовано`);
+      });
+
+      //форма
+      // --- Модальне вікно для створення акаунта ---
+      const createAccountModal = document.createElement("div");
+      createAccountModal.classList.add("modal", "hidden");
+      createAccountModal.innerHTML = `
+  <div class="modal-content">
+    <span class="close" id="closeCreateAccount">&times;</span>
+    <h3>Створити акаунт</h3>
+    <form id="createAccountForm">
+      <label>Ім'я користувача:
+        <input type="text" id="newUsername" placeholder="Введіть username" />
+      </label>
+      <br><br>
+      <label>Пароль:
+        <input type="password" id="newPassword" placeholder="Введіть пароль" />
+      </label>
+      <br><br>
+      <label>Підтвердити пароль:
+        <input type="password" id="confirmPassword" placeholder="Повторіть пароль" />
+      </label>
+      <br><br>
+      <button type="submit" id="confirmCreateAccount">Зареєструватися</button>
+    </form>
+  </div>
+`;
+      document.body.appendChild(createAccountModal);
+
+      document
+        .getElementById("createAccountBtn")
+        .addEventListener("click", () => {
+          createAccountModal.classList.remove("hidden");
+        });
+
+      document
+        .getElementById("closeCreateAccount")
+        .addEventListener("click", () => {
+          createAccountModal.classList.add("hidden");
+        });
+
+      // --- Модальне вікно для повідомлень ---
+      const messageModal = document.createElement("div");
+      messageModal.classList.add("modal", "hidden");
+      messageModal.innerHTML = `
+  <div class="modal-content">
+    <span class="close" id="closeMessageModal">&times;</span>
+    <p id="messageText"></p>
+  </div>
+`;
+      document.body.appendChild(messageModal);
+
+      const messageText = document.getElementById("messageText");
+      document
+        .getElementById("closeMessageModal")
+        .addEventListener("click", () => {
+          messageModal.classList.add("hidden");
+        });
+
+      function showMessage(msg) {
+        messageText.innerHTML = msg.replace(/\n/g, "<br>");
+        messageModal.classList.remove("hidden");
+      }
+
+      // --- Масив існуючих користувачів ---
+      let existingUsers = ["Admin", "John", "Alice"];
+
+      // --- Правила Username ---
+      const usernameRules = `User Name must be defined with the following rules:
+• the first character must be a letter
+• it can contain letters, numbers, underscore, hyphen
+• the length is between 12 to 20`;
+
+      const newUsernameInput = document.getElementById("newUsername");
+      newUsernameInput.title = usernameRules;
+
+      const passwordRules = `Password must be defined with the following rules:
+• password length must be at least 12 characters
+• password must contain number, at least one lower case letter
+• at least one upper case letter and at least one special character
+• allowed special characters: !@#$%^&+=`;
+
+      const newPasswordInput = document.getElementById("newPassword");
+      newPasswordInput.title = passwordRules;
+
+      // Динамічний tooltip для валідного пароля
+      newPasswordInput.addEventListener("input", () => {
+        const pwd = newPasswordInput.value;
+        const pwdRegex =
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&+=]).{12,}$/;
+        if (pwdRegex.test(pwd)) {
+          newPasswordInput.title = "Password is valid";
+        } else {
+          newPasswordInput.title = passwordRules;
+        }
+      });
+
+      // --- Валідація ---
+      function validateUsername(username) {
+        if (username === "") return usernameRules;
+        const usernameRegex = /^[A-Za-z][A-Za-z0-9_-]{11,19}$/;
+        if (!usernameRegex.test(username)) return usernameRules;
+        if (existingUsers.includes(username))
+          return "This user is already existing";
+        return null;
+      }
+
+      function validatePassword(password) {
+        if (password === "") return passwordRules;
+        const passwordRegex =
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&+=]).{12,}$/;
+        if (!passwordRegex.test(password)) return passwordRules;
+        return null;
+      }
+
+      function validateConfirmPassword(password, confirmPassword) {
+        if (confirmPassword === "") return "Please confirm the password";
+        if (password !== confirmPassword) return "Password do not match";
+        return null;
+      }
+
+      // --- Обробник форми ---
+      document
+        .getElementById("createAccountForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const username = newUsernameInput.value.trim();
+          const password = newPasswordInput.value.trim();
+          const confirmPassword = document
+            .getElementById("confirmPassword")
+            .value.trim();
+
+          let error = validateUsername(username);
+          if (error) {
+            showMessage(error);
+            return;
+          }
+
+          error = validatePassword(password);
+          if (error) {
+            showMessage(error);
+            return;
+          }
+
+          error = validateConfirmPassword(password, confirmPassword);
+          if (error) {
+            showMessage(error);
+            return;
+          }
+
+          existingUsers.push(username);
+          showMessage("User account has been created successfully");
+          document.getElementById("createAccountForm").reset();
+        });
+
+      const removeAccountModal = document.createElement("div");
+      removeAccountModal.classList.add("modal", "hidden");
+      removeAccountModal.innerHTML = `
+  <div class="modal-content">
+    <span class="close" id="closeRemoveAccount">&times;</span>
+    <h3>Видалити акаунт</h3>
+    <p>Тут форма для видалення акаунта (ЮС1.6)</p>
+    <button id="confirmRemoveAccount">Видалити</button>
+  </div>
+`;
+      document.body.appendChild(removeAccountModal);
+
+      // --- Обробка кнопок ---
+      document
+        .getElementById("createAccountBtn")
+        .addEventListener("click", () => {
+          createAccountModal.classList.remove("hidden");
+        });
+
+      document
+        .getElementById("removeAccountBtn")
+        .addEventListener("click", () => {
+          removeAccountModal.classList.remove("hidden");
+        });
+
+      // --- Закриття модальних вікон ---
+      document
+        .getElementById("closeCreateAccount")
+        .addEventListener("click", () => {
+          createAccountModal.classList.add("hidden");
+        });
+      document
+        .getElementById("closeRemoveAccount")
+        .addEventListener("click", () => {
+          removeAccountModal.classList.add("hidden");
+        });
+
+      // Закриття при кліку поза модальним вікном
+      window.addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.add("hidden");
+        }
+      });
+
+      // --- Посилання на елементи ---
+      const dataGrid = document.querySelector("table tbody"); // Тіло таблиці
+      const allReportsBlock = document.querySelector(
+        ".info-blocks .info-block:nth-child(1)"
+      );
+      const shownReportsBlock = document.querySelector(
+        ".info-blocks .info-block:nth-child(2)"
+      );
+      const currentUserBlock = document.querySelector(
+        ".info-blocks .info-block:nth-child(3)"
+      );
+
+      // Ім'я поточного користувача
+      const currentUserName = "Admin"; // Можеш підставити з логіки входу
+
+      // --- Функція оновлення блоків інформації ---
+      function updateInfoBlocks() {
+        const allReportsCount = dataGrid.querySelectorAll("tr").length; // всі рядки
+        let shownReportsCount = 0;
+
+        // Рахуємо тільки видимі рядки
+        dataGrid.querySelectorAll("tr").forEach((row) => {
+          if (row.style.display !== "none") shownReportsCount++;
+        });
+
+        allReportsBlock.textContent = `All Reports: ${allReportsCount}`;
+        shownReportsBlock.textContent = `Shown Reports: ${shownReportsCount}`;
+        currentUserBlock.textContent = `Current User: ${currentUserName}`;
+      }
+
+      // --- Виклик після завантаження даних або зміни фільтру ---
+      updateInfoBlocks();
+    </script>
+  </body>
+</html>
